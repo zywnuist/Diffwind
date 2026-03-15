@@ -1,0 +1,84 @@
+project:
+  name: 'new_diffusion' # 
+  result_path: '/results/' # 
+log:
+  log_format: '[%(asctime)s] - [%(process)s] - [%(levelname)s %(filename)s:%(lineno)d] - %(message)s'
+  date_format: '%m/%d/%Y %H:%M:%S'
+
+data:
+  train_path: '/ddpm_npy' # 
+  valid_path: '/ddpm_npy'
+  test_path: '/ddpm_npy'
+
+  train_file: '/index/train_list.csv' 
+  valid_file: '/index/val_list.csv'
+  test_file: '/index/test_list.csv'
+
+  ratio: 1. # 
+
+  num_workers: 8 #
+  batch_size: 9 # 
+
+diffwind: # 
+  img_channels: 1
+  dim: 64
+  dim_mults: [1, 2, 4, 8]
+  T_in: 6
+  T_out: 6
+  sampling_timesteps: 200 # 
+
+train:
+  lr: 0.0001 # 
+  swap_ch_time: False #
+
+  optim: 'adamw' # 
+  adamw:
+    weight_decay: 0.01
+    betas: [0.9, 0.99]
+
+  scheduler: 'cosine' # 
+  warmup_steps: 1000
+
+trainer:
+  max_epochs: 50 # 
+  precision: '16-mixed' # 
+  profiler: null
+  fast_dev_run: False
+  detect_anomaly: True
+  limit_train_batches: null
+  limit_val_batches: null
+  limit_test_batches: null
+  accumulate_grad_batches: 1
+  gradient_clip_val: 1. # 
+  gradient_clip_algorithm: 'value'
+  num_sanity_val_steps: 2
+
+
+loss: # 
+  mse:
+
+modelcheckpoint:
+  monitor: 'epoch_valid_loss'
+  mode: 'min'
+  save_top_k: -1
+  save_last: true
+  verbose: true
+  save_weights_only: false
+
+use_early_stopping: true
+early_stopping:
+  monitor: 'epoch_valid_loss'
+  mode: 'min'
+  patience: 10
+  verbose: true
+  strict: true
+  check_finite: true
+
+
+modelsummary: true
+progressbar: 'tqdm'
+tqdm:
+  refresh_rate: 100
+rich:
+  refresh_rate: 100
+  leave: false
